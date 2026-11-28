@@ -178,3 +178,13 @@ dotnet ef database update --project src/Modules/Billing/YourSolution.Billing.Inf
 - **交付物**：代码 + 测试 + 必要的文档/ADR/规则同步；契约或平台变更必须同时更新 `docs/architecture/platform-roadmap.md`。
 - **跑偏即固化**：每次发现新的跑偏（硬编码地址、绕过接缝、契约漂移等），必须补一条可执行测试或规则，而不是只写进文档。
 - 评审以 `code-reviewer` 技能作为强制第二遍，阻断项为 0 才可合并。
+
+## 15. 日常协作与交付（Git / PR / CI）
+
+- **禁止直接推送 `main`，禁止 force push**：仓库 ruleset `main-protection` 已启用且无 bypass，直推会被拒绝。
+- 分支命名：`feature/<slug>`、`fix/<slug>`、`chore/<slug>`；`<slug>` 与 `docs/features/<slug>` 一致。
+- 交付流程：本地 `ddd-verify` 通过 → 开分支 → 提交 → `git push -u origin <branch>` → 创建 PR → 等 `build-test` 绿灯 → squash 合并。
+- PR 必须按 `.github/PULL_REQUEST_TEMPLATE.md` 填写，并粘贴 build/test/迁移的实际输出。
+- CI 红灯不得绕过：禁止改 workflow 关闭检查、禁止 force push、禁止直推 `main`；只能在分支修复后重跑。
+- 合并统一 squash，保持 `main` 线性历史。
+- 具体命令与完成定义见技能 `git-delivery`。
