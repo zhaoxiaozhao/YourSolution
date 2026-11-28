@@ -1,0 +1,82 @@
+name: Design gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: design-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  design-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require design.md when src changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${BASE_REF:-}" ]; then
+            echo "非 PR 触发，跳过 design gate。"
+            exit 0
+          fi
+
+          git fetch --no-tags origin "${BASE_REF}"
+          mapfile -t changed < <(git diff --name-only "origin/${BASE_REF}...HEAD")
+
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "没有文件改动，跳过。"
+            exit 0
+          fi
+
+          echo "改动文件："
+          printf '  %s\n' "${changed[@]}"
+
+          src_changed=0
+          design_changed=0
+          for f in "${changed[@]}"; do
+            if [[ "$f" == src/* ]]; then
+              src_changed=1
+            fi
+            if [[ "$f" =~ ^docs/features/[^/]+/design\.md$ && "$f" != docs/features/_template/* ]]; then
+              design_changed=1
+            fi
+          done
+
+          if [ "$src_changed" -eq 0 ]; then
+            echo "未改动 src/，跳过 design gate。"
+            exit 0
+          fi
+
+          if [ "$design_changed" -eq 1 ]; then
+            echo "已更新设计文档，通过。"
+            exit 0
+          fi
+
+          if [[ ",${LABELS:-}," == *",no-design,"* ]]; then
+            echo "PR 标记 no-design，跳过 design gate。"
+            exit 0
+          fi
+
+          if [[ "${HEAD_REF:-}" == chore/* || "${HEAD_REF:-}" == docs/* ]]; then
+            echo "分支前缀 ${HEAD_REF} 为 chore/docs，跳过 design gate。"
+            exit 0
+          fi
+
+          echo "::error::改动 src/ 但未更新 docs/features/<slug>/design.md，且未标记 no-design。请先补设计文档。"
+          exit 1

@@ -16,6 +16,7 @@
 ## 影响面自检
 
 - [ ] 改动仅限 `design.md` 声明的允许路径白名单
+- [ ] 改动 `src/` 时已更新 `docs/features/<slug>/design.md`（或本 PR 标记 `no-design`）
 - [ ] 未删改/弱化现有测试断言（如修改，请说明原因）
 - [ ] 未放宽 `TreatWarningsAsErrors`、未移除中央包管理、未在项目文件写 `Version`
 - [ ] 新增外部依赖：无 / 有（ADR 链接：______，许可证：______）

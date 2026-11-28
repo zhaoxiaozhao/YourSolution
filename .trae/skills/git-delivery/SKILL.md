@@ -52,7 +52,7 @@ PR 正文必须包含：变更范围、非目标、影响面自检、验证证�
 gh pr checks --watch
 ```
 
-期望 `build-test` 通过。失败则在分支修复并再次推送，**不得**改 workflow 或 force push 绕过。
+期望 `build-test` 与 `design-gate` 通过。改动 `src/` 时必须已更新 `docs/features/<slug>/design.md`（确属小修可加 `no-design` 标签豁免）。失败则在分支修复并再次推送，**不得**改 workflow 或 force push 绕过。
 
 ### 6. 合并（squash）
 

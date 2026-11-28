@@ -186,5 +186,6 @@ dotnet ef database update --project src/Modules/Billing/YourSolution.Billing.Inf
 - 交付流程：本地 `ddd-verify` 通过 → 开分支 → 提交 → `git push -u origin <branch>` → 创建 PR → 等 `build-test` 绿灯 → squash 合并。
 - PR 必须按 `.github/PULL_REQUEST_TEMPLATE.md` 填写，并粘贴 build/test/迁移的实际输出。
 - CI 红灯不得绕过：禁止改 workflow 关闭检查、禁止 force push、禁止直推 `main`；只能在分支修复后重跑。
+- 必需检查：`build-test` 与 `design-gate`。改动 `src/` 的 PR 必须更新 `docs/features/<slug>/design.md`；确属小修可加 `no-design` 标签豁免。
 - 合并统一 squash，保持 `main` 线性历史。
 - 具体命令与完成定义见技能 `git-delivery`。
