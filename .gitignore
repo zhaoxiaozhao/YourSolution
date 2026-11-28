@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage*.xml
+*.trx
+*.log
+appsettings.*.local.json
+.env
+.DS_Store

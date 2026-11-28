@@ -1,0 +1,96 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yoursolution-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - yoursolution-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: yoursolution-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: yoursolution
+      RABBITMQ_DEFAULT_PASS: yoursolution
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  orders-api:
+    build:
+      context: .
+      dockerfile: docker/orders-api.Dockerfile
+    container_name: yoursolution-orders-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__OrdersDb: Host=postgres;Port=5432;Database=yoursolution_orders;Username=postgres;Password=postgres
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: yoursolution
+      RabbitMq__Password: yoursolution
+    ports:
+      - "5101:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  billing-api:
+    build:
+      context: .
+      dockerfile: docker/billing-api.Dockerfile
+    container_name: yoursolution-billing-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__BillingDb: Host=postgres;Port=5432;Database=yoursolution_billing;Username=postgres;Password=postgres
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: yoursolution
+      RabbitMq__Password: yoursolution
+    ports:
+      - "5102:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  billing-worker:
+    build:
+      context: .
+      dockerfile: docker/billing-worker.Dockerfile
+    container_name: yoursolution-billing-worker
+    environment:
+      ConnectionStrings__BillingDb: Host=postgres;Port=5432;Database=yoursolution_billing;Username=postgres;Password=postgres
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: yoursolution
+      RabbitMq__Password: yoursolution
+      Messaging__ConsumerEnabled: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  yoursolution-pgdata:

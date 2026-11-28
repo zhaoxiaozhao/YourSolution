@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="YourSolution.Orders.Domain.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\YourSolution.BuildingBlocks.Domain\YourSolution.BuildingBlocks.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Application\YourSolution.Billing.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Contracts\YourSolution.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Domain\YourSolution.Billing.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Orders\YourSolution.Orders.Contracts\YourSolution.Orders.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

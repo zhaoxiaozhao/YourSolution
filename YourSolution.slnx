@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Api/YourSolution.BuildingBlocks.Api.csproj" />
+    <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Application/YourSolution.BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Domain/YourSolution.BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Messaging/YourSolution.BuildingBlocks.Messaging.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/YourSolution.Billing.Application/YourSolution.Billing.Application.csproj" />
+    <Project Path="src/Modules/Billing/YourSolution.Billing.Contracts/YourSolution.Billing.Contracts.csproj" />
+    <Project Path="src/Modules/Billing/YourSolution.Billing.Domain/YourSolution.Billing.Domain.csproj" />
+    <Project Path="src/Modules/Billing/YourSolution.Billing.Infrastructure/YourSolution.Billing.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Orders/">
+    <Project Path="src/Modules/Orders/YourSolution.Orders.Application/YourSolution.Orders.Application.csproj" />
+    <Project Path="src/Modules/Orders/YourSolution.Orders.Contracts/YourSolution.Orders.Contracts.csproj" />
+    <Project Path="src/Modules/Orders/YourSolution.Orders.Domain/YourSolution.Orders.Domain.csproj" />
+    <Project Path="src/Modules/Orders/YourSolution.Orders.Infrastructure/YourSolution.Orders.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Billing.Api/YourSolution.Billing.Api.csproj" />
+    <Project Path="src/Services/Billing.Worker/YourSolution.Billing.Worker.csproj" />
+    <Project Path="src/Services/Orders.Api/YourSolution.Orders.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YourSolution.ArchitectureTests/YourSolution.ArchitectureTests.csproj" />
+    <Project Path="tests/YourSolution.Billing.Api.FunctionalTests/YourSolution.Billing.Api.FunctionalTests.csproj" />
+    <Project Path="tests/YourSolution.Billing.Application.UnitTests/YourSolution.Billing.Application.UnitTests.csproj" />
+    <Project Path="tests/YourSolution.Billing.Domain.UnitTests/YourSolution.Billing.Domain.UnitTests.csproj" />
+    <Project Path="tests/YourSolution.EndToEndTests/YourSolution.EndToEndTests.csproj" />
+    <Project Path="tests/YourSolution.Orders.Api.FunctionalTests/YourSolution.Orders.Api.FunctionalTests.csproj" />
+    <Project Path="tests/YourSolution.Orders.Application.UnitTests/YourSolution.Orders.Application.UnitTests.csproj" />
+    <Project Path="tests/YourSolution.Orders.Domain.UnitTests/YourSolution.Orders.Domain.UnitTests.csproj" />
+  </Folder>
+</Solution>

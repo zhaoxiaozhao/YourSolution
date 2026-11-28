@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\YourSolution.BuildingBlocks.Application\YourSolution.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\YourSolution.Billing.Contracts\YourSolution.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\YourSolution.Billing.Domain\YourSolution.Billing.Domain.csproj" />
+    <ProjectReference Include="..\..\Orders\YourSolution.Orders.Contracts\YourSolution.Orders.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
