@@ -45,6 +45,7 @@ services:
       RabbitMq__Port: 5672
       RabbitMq__UserName: yoursolution
       RabbitMq__Password: yoursolution
+      Observability__OtlpEndpoint: http://jaeger:4317
     ports:
       - "5101:8080"
     depends_on:
@@ -66,6 +67,7 @@ services:
       RabbitMq__Port: 5672
       RabbitMq__UserName: yoursolution
       RabbitMq__Password: yoursolution
+      Observability__OtlpEndpoint: http://jaeger:4317
     ports:
       - "5102:8080"
     depends_on:
@@ -85,12 +87,31 @@ services:
       RabbitMq__Port: 5672
       RabbitMq__UserName: yoursolution
       RabbitMq__Password: yoursolution
+      Observability__OtlpEndpoint: http://jaeger:4317
       Messaging__ConsumerEnabled: "true"
     depends_on:
       postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62
+    container_name: yoursolution-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: yoursolution-prometheus
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
 
 volumes:
   yoursolution-pgdata:

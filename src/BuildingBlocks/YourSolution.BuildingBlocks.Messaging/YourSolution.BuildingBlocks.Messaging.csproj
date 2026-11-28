@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\YourSolution.BuildingBlocks.Application\YourSolution.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\YourSolution.BuildingBlocks.Observability\YourSolution.BuildingBlocks.Observability.csproj" />
   </ItemGroup>
 
 </Project>

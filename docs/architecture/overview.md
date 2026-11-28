@@ -11,6 +11,7 @@ src/BuildingBlocks/YourSolution.BuildingBlocks.Domain         # Entity/ValueObje
 src/BuildingBlocks/YourSolution.BuildingBlocks.Application    # 应用异常、ValidationBehavior、IIntegrationEventHandler
 src/BuildingBlocks/YourSolution.BuildingBlocks.Api            # 全局异常 → ProblemDetails
 src/BuildingBlocks/YourSolution.BuildingBlocks.Messaging      # RabbitMQ 发布端 / 消费基类 / MessagingOptions
+src/BuildingBlocks/YourSolution.BuildingBlocks.Observability  # OpenTelemetry trace/metrics + JSON 日志
 
 src/Modules/Orders/{Domain,Application,Infrastructure,Contracts}
 src/Modules/Billing/{Domain,Application,Infrastructure,Contracts}
@@ -28,6 +29,7 @@ src/Services/Billing.Worker    # 宿主 C：消费订单事件并开票（无 HT
 | BuildingBlocks.Application | 无业务依赖 | 任何业务模块 |
 | BuildingBlocks.Api | Domain/Application（技术） | 业务模块 |
 | BuildingBlocks.Messaging | 无业务依赖 | 业务模块 |
+| BuildingBlocks.Observability | OpenTelemetry（技术） | 业务模块 |
 | `<M>.Domain` | BuildingBlocks.Domain | 本模块 Application/Infrastructure、其他模块、EF、Mediator、RabbitMQ |
 | `<M>.Application` | 本模块 Domain/Contracts、BuildingBlocks、对方 Contracts | 本模块 Infrastructure、其他模块内部、EF |
 | `<M>.Infrastructure` | 本模块 Application/Contracts、EF、Messaging | 宿主、其他模块内部 |
@@ -66,6 +68,8 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 
 查询侧：`GET http://localhost:5102/api/invoices/by-order/{orderId}` 直接读 `billing.invoices`，不访问 Orders 数据。
 
+整条链路通过 W3C `traceparent` 串联：下单请求 → Outbox（持久化 `trace_parent`）→ 投递（Producer）→ 消费（Consumer）。在 Jaeger 中可看到同一条 trace 跨越三个服务。
+
 ## 5. 数据隔离
 
 | 服务 | database | DbContext | schema | 迁移历史表 |
@@ -77,6 +81,7 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 - `AddDbContext` 在 options 委托内延迟读取 `IConfiguration`，保证环境/测试覆盖的连接串生效。
 - 禁止跨库外键与 join；跨服务数据只能来自契约事件或对方查询契约。
 - Orders 的 `orders.outbox_messages` 与业务表同库，保证同事务写入。
+- `outbox_messages` 额外保存 `trace_parent` / `trace_state`（可空），用于投递时续接原始链路。
 
 ## 6. 幂等与一致性
 
@@ -95,6 +100,7 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 | FluentValidation | 12.2.0 | Apache-2.0 |
 | EF Core + Npgsql | 10.0.15 / 10.0.4 | MIT / PostgreSQL |
 | RabbitMQ.Client | 7.3.0 | Apache-2.0 |
+| OpenTelemetry / Jaeger / Prometheus | 1.21.0 / 1.62 / 2.55.1 | Apache-2.0 |
 | xUnit + Shouldly + NetArchTest | 2.9.3 / 4.3.0 / 1.3.2 | Apache-2.0 / BSD / MIT |
 | Testcontainers (PostgreSql/RabbitMq) | 4.17.0 | MIT |
 
@@ -106,6 +112,7 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 - 两个 API 暴露 Swagger UI（Swashbuckle）：`http://localhost:5101/swagger`、`http://localhost:5102/swagger`。
 - RabbitMQ 使用专用用户 `yoursolution/yoursolution`（`guest` 仅限 loopback，容器/跨主机连接会被拒）。
 - 每个服务暴露 `/health`（含本服务 DbContext 检查）。
+- 可观测性：`docker compose` 额外启动 Jaeger（UI 16686，OTLP 4317）与 Prometheus（9090）；两个 API 暴露 `/metrics`；服务日志为 JSON（含 TraceId/SpanId）。测试与不需要导出的环境可用 `Observability:Enabled=false` 关闭。
 
 ## 9. 测试策略
 
@@ -116,6 +123,7 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 | 架构 | ArchitectureTests | 层方向、服务宿主互不引用对方内部、BuildingBlocks 隔离 |
 | 平台门禁 | ArchitectureTests.PlatformSeamTests、事件契约快照 | 外部 SDK 仅限接缝、源码约定、事件兼容性 |
 | 服务接口 | Orders.Api.FunctionalTests、Billing.Api.FunctionalTests | 各自主链路 + 错误码；InMemory + 录制式 `IEventBus` |
+| 可观测性 | Orders.Api.FunctionalTests/OutboxTraceContextTests | Outbox 持久化 W3C trace 上下文 |
 | 跨服务 | EndToEndTests | Testcontainers：2×PostgreSQL + RabbitMQ，真实验证下单→开票 |
 
 ## 10. 演进边界
@@ -123,4 +131,4 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 - 新增服务：复制 `Services/<Name>.Api` 宿主壳 + 复用对应 Module，新增消费者（队列 `<service>.<event>`）。
 - 换消息中间件：仅替换 `BuildingBlocks.Messaging` 的 `IEventBus` 与消费基类实现，业务代码不变。
 - 同步查询：新增查询契约（HTTP 客户端）替代跨库读取。
-- 当前未实现：认证、Outbox 并发抢占（`FOR UPDATE SKIP LOCKED`）、分布式追踪、API 版本化、消息重放工具。
+- 当前未实现：认证、Outbox 并发抢占（`FOR UPDATE SKIP LOCKED`）、OTel Collector/采样/告警、日志聚合、API 版本化、消息重放工具。

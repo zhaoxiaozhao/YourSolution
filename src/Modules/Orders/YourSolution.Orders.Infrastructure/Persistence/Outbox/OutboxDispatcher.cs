@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using YourSolution.BuildingBlocks.Messaging;
+using YourSolution.BuildingBlocks.Observability;
 
 namespace YourSolution.Orders.Infrastructure.Persistence.Outbox;
 
@@ -17,6 +19,7 @@ internal sealed class OutboxDispatcher(
 {
     private const int MaxRetryCount = 5;
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
+    private static readonly ActivitySource ActivitySource = new(TelemetryNames.MessagingActivitySource);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -66,13 +69,30 @@ internal sealed class OutboxDispatcher(
 
         foreach (var message in messages)
         {
+            var parentContext = default(ActivityContext);
+            if (!string.IsNullOrEmpty(message.TraceParent))
+            {
+                ActivityContext.TryParse(message.TraceParent, message.TraceState, out parentContext);
+            }
+
+            using var activity = ActivitySource.StartActivity(
+                $"{message.Type} dispatch",
+                ActivityKind.Internal,
+                parentContext);
+
+            activity?.SetTag("outbox.message_id", message.Id);
+            activity?.SetTag("outbox.type", message.Type);
+            activity?.SetTag("outbox.retry_count", message.RetryCount);
+
             try
             {
                 await eventBus.PublishAsync(message.Type, message.Payload, cancellationToken);
+                activity?.SetStatus(ActivityStatusCode.Ok);
                 message.MarkProcessed();
             }
             catch (Exception exception)
             {
+                activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
                 message.MarkFailed(exception.Message);
                 logger.LogWarning(exception, "事件发布失败：{Type}", message.Type);
             }

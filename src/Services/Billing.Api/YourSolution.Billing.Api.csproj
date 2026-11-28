@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\YourSolution.BuildingBlocks.Api\YourSolution.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\..\BuildingBlocks\YourSolution.BuildingBlocks.Messaging\YourSolution.BuildingBlocks.Messaging.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\YourSolution.BuildingBlocks.Observability\YourSolution.BuildingBlocks.Observability.csproj" />
     <ProjectReference Include="..\..\Modules\Billing\YourSolution.Billing.Application\YourSolution.Billing.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Billing\YourSolution.Billing.Contracts\YourSolution.Billing.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\Billing\YourSolution.Billing.Infrastructure\YourSolution.Billing.Infrastructure.csproj" />

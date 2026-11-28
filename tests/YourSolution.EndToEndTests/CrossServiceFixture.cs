@@ -78,6 +78,7 @@ public sealed class CrossServiceFixture : IAsyncLifetime
             ["RabbitMq:Port"] = rabbitPort.ToString(CultureInfo.InvariantCulture),
             ["RabbitMq:UserName"] = RabbitUser,
             ["RabbitMq:Password"] = RabbitPassword,
+            ["Observability:Enabled"] = "false",
             ["Messaging:ConsumerEnabled"] = "true"
         });
 
@@ -135,7 +136,8 @@ public sealed class CrossServiceFixture : IAsyncLifetime
                     ["RabbitMq:Host"] = rabbitHost,
                     ["RabbitMq:Port"] = rabbitPort.ToString(CultureInfo.InvariantCulture),
                     ["RabbitMq:UserName"] = RabbitUser,
-                    ["RabbitMq:Password"] = RabbitPassword
+                    ["RabbitMq:Password"] = RabbitPassword,
+                    ["Observability:Enabled"] = "false"
                 }));
 
             builder.ConfigureServices(services =>
@@ -165,7 +167,8 @@ public sealed class CrossServiceFixture : IAsyncLifetime
                     ["RabbitMq:Host"] = rabbitHost,
                     ["RabbitMq:Port"] = rabbitPort.ToString(CultureInfo.InvariantCulture),
                     ["RabbitMq:UserName"] = RabbitUser,
-                    ["RabbitMq:Password"] = RabbitPassword
+                    ["RabbitMq:Password"] = RabbitPassword,
+                    ["Observability:Enabled"] = "false"
                 }));
 
             builder.ConfigureLogging(logging =>

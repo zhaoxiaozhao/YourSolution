@@ -18,9 +18,9 @@
 | 4 | 服务注册发现 | 无同步调用 | 禁止硬编码服务地址（源码扫描测试）；跨服务只用 Contracts 事件 | 出现服务间同步调用或动态扩缩容 | Consul（BSL-1.1）、Nacos（Apache-2.0）、K8s DNS |
 | 5 | 分布式锁 / 幂等 | 幂等已用唯一索引 | 业务唯一键 + DB 唯一索引；唯一键冲突视为幂等成功；锁优先 DB advisory lock | 多副本 Outbox/定时任务竞争 | Postgres `FOR UPDATE SKIP LOCKED` / advisory lock；Redis 许可非 OSI（RSALv2/SSPL），不优先 |
 | 6 | 文件存储 / 短信 / 推送 | 未接入 | 预留端口 `IObjectStorage`/`INotificationSender`；业务层禁止直连厂商 SDK | 出现真实上传/通知需求 | 独立服务或云服务；自建 MinIO（AGPL-3.0）需评估 |
-| 7 | 分布式追踪 | 未接入 | `ActivitySource` 命名统一；**W3C `traceparent` 必须跨 RabbitMQ 传播** | 多服务排障成为瓶颈（建议尽早） | OpenTelemetry（Apache-2.0）+ Jaeger（Apache-2.0）或 Tempo（AGPL-3.0） |
-| 8 | 日志平台 | 控制台日志 | 结构化 JSON；字段含 TraceId/SpanId/MessageId/OrderId；禁止 `Console.WriteLine` | 需要集中检索/告警 | Loki（AGPL-3.0）、ELK（Elastic License 2.0/SSPL）、OpenSearch（Apache-2.0） |
-| 9 | 监控告警 | 仅 `/health` | `/metrics` 端点；RED/USE 指标命名约定 | 需要 SLO/容量/告警 | Prometheus（Apache-2.0）+ Grafana（AGPL-3.0）+ Alertmanager（Apache-2.0） |
+| 7 | 分布式追踪 | 已接入（最小闭环） | `BuildingBlocks.Observability` 统一入口；`ActivitySource=YourSolution.Messaging`；**W3C `traceparent` 跨 Outbox/RabbitMQ 传播** | 已满足本地排障；需要采样/集中存储时再升级 | OpenTelemetry（Apache-2.0）+ Jaeger（Apache-2.0）；生产可换 Tempo（AGPL-3.0）或 Collector |
+| 8 | 日志平台 | JSON 日志已启用 | 结构化 JSON；字段含 TraceId/SpanId/MessageId/OrderId；禁止 `Console.WriteLine` | 需要集中检索/告警 | Loki（AGPL-3.0）、ELK（Elastic License 2.0/SSPL）、OpenSearch（Apache-2.0） |
+| 9 | 监控告警 | `/metrics` 已暴露 | Prometheus 端点；RED/USE 指标命名约定 | 需要 SLO/容量/告警 | Prometheus（Apache-2.0）+ Grafana（AGPL-3.0）+ Alertmanager（Apache-2.0） |
 | 10 | 契约测试平台 | 事件快照测试已加 | 事件黄金 JSON + 只加字段；HTTP 契约用 PactNet | 出现服务间 HTTP 契约或团队数量上升 | Pact（MIT）、Pact Broker（MIT）、PactFlow（商业）；Spring Cloud Contract 为 JVM 生态，不适用 |
 
 > 许可信息为撰写时常见状态，引入前必须复核；本项目禁止商业许可依赖。
@@ -39,4 +39,5 @@
 - `ArchitectureTests/LayerDependencyTests`：分层、模块、服务宿主、BuildingBlocks 边界。
 - `ArchitectureTests/PlatformSeamTests`：`RabbitMQ.Client` 仅限 Messaging；禁止 `DateTime.Now/UtcNow`；禁止硬编码 `http://localhost:<port>`。
 - `Orders.Application.UnitTests/Contracts`：集成事件契约快照（字段、`EventType` 不入载荷、`TypeName` 稳定、往返序列化）。
+- `Orders.Api.FunctionalTests/OutboxTraceContextTests`：Outbox 持久化 W3C trace 上下文。
 - 构建：`TreatWarningsAsErrors` + 中央包管理。
