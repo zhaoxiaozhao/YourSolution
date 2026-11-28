@@ -27,6 +27,14 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
             .HasColumnName("occurred_at")
             .IsRequired();
 
+        builder.Property(message => message.TraceParent)
+            .HasColumnName("trace_parent")
+            .HasMaxLength(200);
+
+        builder.Property(message => message.TraceState)
+            .HasColumnName("trace_state")
+            .HasMaxLength(500);
+
         builder.Property(message => message.ProcessedAt)
             .HasColumnName("processed_at");
 

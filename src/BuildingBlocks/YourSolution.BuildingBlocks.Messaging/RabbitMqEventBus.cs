@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Text;
 using RabbitMQ.Client;
+using YourSolution.BuildingBlocks.Observability;
 
 namespace YourSolution.BuildingBlocks.Messaging;
 
@@ -9,6 +11,8 @@ namespace YourSolution.BuildingBlocks.Messaging;
 /// </summary>
 public sealed class RabbitMqEventBus(MessagingOptions options) : IEventBus, IAsyncDisposable
 {
+    private static readonly ActivitySource ActivitySource = new(TelemetryNames.MessagingActivitySource);
+
     private readonly SemaphoreSlim _lock = new(1, 1);
     private IConnection? _connection;
     private IChannel? _channel;
@@ -17,11 +21,23 @@ public sealed class RabbitMqEventBus(MessagingOptions options) : IEventBus, IAsy
     {
         var channel = await GetChannelAsync(cancellationToken);
 
+        using var activity = ActivitySource.StartActivity($"{eventType} publish", ActivityKind.Producer);
+        activity?.SetTag("messaging.system", "rabbitmq");
+        activity?.SetTag("messaging.operation", "publish");
+        activity?.SetTag("messaging.destination.name", options.Exchange);
+        activity?.SetTag("messaging.rabbitmq.routing_key", eventType);
+
+        var headers = new Dictionary<string, object?> { ["eventType"] = eventType };
+        if (activity is not null)
+        {
+            TraceContextPropagation.Inject(activity, headers);
+        }
+
         var properties = new BasicProperties
         {
             Persistent = true,
             ContentType = "application/json",
-            Headers = new Dictionary<string, object?> { ["eventType"] = eventType }
+            Headers = headers
         };
 
         await channel.BasicPublishAsync(

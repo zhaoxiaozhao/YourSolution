@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using YourSolution.BuildingBlocks.Messaging;
 using YourSolution.Orders.Application.Abstractions;
@@ -13,7 +14,9 @@ internal sealed class OutboxWriter(OrdersDbContext dbContext) : IIntegrationEven
         var message = OutboxMessage.Create(
             integrationEvent.EventType,
             JsonSerializer.Serialize(integrationEvent),
-            integrationEvent.OccurredAt);
+            integrationEvent.OccurredAt,
+            Activity.Current?.Id,
+            Activity.Current?.TraceStateString);
 
         dbContext.OutboxMessages.Add(message);
     }

@@ -4,6 +4,7 @@
     <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Application/YourSolution.BuildingBlocks.Application.csproj" />
     <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Domain/YourSolution.BuildingBlocks.Domain.csproj" />
     <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Messaging/YourSolution.BuildingBlocks.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/YourSolution.BuildingBlocks.Observability/YourSolution.BuildingBlocks.Observability.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Billing/">
     <Project Path="src/Modules/Billing/YourSolution.Billing.Application/YourSolution.Billing.Application.csproj" />

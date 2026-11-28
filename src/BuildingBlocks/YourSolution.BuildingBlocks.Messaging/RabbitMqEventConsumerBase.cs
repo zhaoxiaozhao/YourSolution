@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using YourSolution.BuildingBlocks.Observability;
 
 namespace YourSolution.BuildingBlocks.Messaging;
 
@@ -16,6 +18,8 @@ public abstract class RabbitMqEventConsumerBase(
     ILogger logger) : BackgroundService
 {
     private static readonly TimeSpan ReconnectDelay = TimeSpan.FromSeconds(5);
+
+    private static readonly ActivitySource ActivitySource = new(TelemetryNames.MessagingActivitySource);
 
     protected abstract string QueueName { get; }
 
@@ -102,14 +106,27 @@ public abstract class RabbitMqEventConsumerBase(
 
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
+            var parentContext = TraceContextPropagation.Extract(eventArgs.BasicProperties.Headers);
+            using var activity = ActivitySource.StartActivity(
+                $"{eventArgs.RoutingKey} process",
+                ActivityKind.Consumer,
+                parentContext);
+
+            activity?.SetTag("messaging.system", "rabbitmq");
+            activity?.SetTag("messaging.operation", "process");
+            activity?.SetTag("messaging.rabbitmq.routing_key", eventArgs.RoutingKey);
+            activity?.SetTag("messaging.message.delivery_tag", eventArgs.DeliveryTag);
+
             try
             {
                 var payload = Encoding.UTF8.GetString(eventArgs.Body.Span);
                 await DispatchAsync(eventArgs.RoutingKey, payload, cancellationToken);
+                activity?.SetStatus(ActivityStatusCode.Ok);
                 await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken);
             }
             catch (Exception exception)
             {
+                activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
                 logger.LogError(exception, "消息处理失败，转入死信队列：{RoutingKey}", eventArgs.RoutingKey);
                 await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false, cancellationToken);
             }

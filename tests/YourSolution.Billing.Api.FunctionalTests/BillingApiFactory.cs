@@ -13,6 +13,7 @@ public sealed class BillingApiFactory : WebApplicationFactory<ApiMarker>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("Observability:Enabled", "false");
 
         var databaseName = $"billing-tests-{Guid.NewGuid()}";
 

@@ -28,7 +28,8 @@ public sealed class PlatformSeamTests
             typeof(YourSolution.Billing.Worker.BillingWorkerHost).Assembly,
             typeof(YourSolution.BuildingBlocks.Domain.ValueObject).Assembly,
             typeof(YourSolution.BuildingBlocks.Application.DependencyInjection).Assembly,
-            typeof(YourSolution.BuildingBlocks.Api.GlobalExceptionHandler).Assembly
+            typeof(YourSolution.BuildingBlocks.Api.GlobalExceptionHandler).Assembly,
+            typeof(YourSolution.BuildingBlocks.Observability.ObservabilityExtensions).Assembly
         };
 
         foreach (var assembly in assemblies)

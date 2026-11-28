@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\BuildingBlocks\YourSolution.BuildingBlocks.Application\YourSolution.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\YourSolution.BuildingBlocks.Domain\YourSolution.BuildingBlocks.Domain.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\YourSolution.BuildingBlocks.Messaging\YourSolution.BuildingBlocks.Messaging.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\YourSolution.BuildingBlocks.Observability\YourSolution.BuildingBlocks.Observability.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Application\YourSolution.Billing.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Contracts\YourSolution.Billing.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Domain\YourSolution.Billing.Domain.csproj" />

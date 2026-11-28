@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using YourSolution.Billing.Infrastructure;
 using YourSolution.Billing.Worker.Consumers;
 using YourSolution.BuildingBlocks.Messaging;
+using YourSolution.BuildingBlocks.Observability;
 
 namespace YourSolution.Billing.Worker;
 
@@ -21,6 +22,8 @@ public static class BillingWorkerHost
         {
             builder.Configuration.AddInMemoryCollection(overrides);
         }
+
+        builder.AddYourSolutionObservability("billing-worker");
 
         builder.Services.AddRabbitMqMessaging(builder.Configuration);
         builder.Services.AddBillingModule(builder.Configuration);

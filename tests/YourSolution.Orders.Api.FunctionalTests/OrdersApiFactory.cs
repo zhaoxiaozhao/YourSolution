@@ -18,6 +18,7 @@ public sealed class OrdersApiFactory : WebApplicationFactory<ApiMarker>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("Observability:Enabled", "false");
 
         var databaseName = $"orders-tests-{Guid.NewGuid()}";
 

@@ -21,6 +21,9 @@ public sealed class LayerDependencyTests
     private static readonly Assembly BuildingBlocksMessaging =
         typeof(YourSolution.BuildingBlocks.Messaging.IEventBus).Assembly;
 
+    private static readonly Assembly BuildingBlocksObservability =
+        typeof(YourSolution.BuildingBlocks.Observability.ObservabilityExtensions).Assembly;
+
     private static readonly Assembly OrdersDomain =
         typeof(YourSolution.Orders.Domain.Orders.Order).Assembly;
 
@@ -174,7 +177,7 @@ public sealed class LayerDependencyTests
     [Fact]
     public void BuildingBlocks_ShouldNotDependOn_BusinessModules()
     {
-        foreach (var assembly in new[] { BuildingBlocksDomain, BuildingBlocksApplication, BuildingBlocksApi, BuildingBlocksMessaging })
+        foreach (var assembly in new[] { BuildingBlocksDomain, BuildingBlocksApplication, BuildingBlocksApi, BuildingBlocksMessaging, BuildingBlocksObservability })
         {
             AssertNoDependency(
                 assembly,
