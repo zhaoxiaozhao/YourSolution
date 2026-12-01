@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using YourSolution.Billing.Application.Abstractions;
+using YourSolution.Billing.Application.Exceptions;
 using YourSolution.Billing.Domain;
 using YourSolution.BuildingBlocks.Application.Messaging;
 using YourSolution.Orders.Contracts;
@@ -35,7 +36,17 @@ public sealed class OrderSubmittedIntegrationEventHandler(
             integrationEvent.Currency);
 
         await invoices.AddAsync(invoice, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (DuplicateInvoiceException)
+        {
+            // 并发重复消息：唯一索引 ux_invoices_order_id 兜底，按幂等成功处理（消息 ack，不进死信）。
+            logger.LogInformation("订单 {OrderId} 已开具发票（并发重复消息），按幂等处理。", integrationEvent.OrderId);
+            return;
+        }
 
         logger.LogInformation("已为订单 {OrderId} 开具发票 {InvoiceId}。", integrationEvent.OrderId, invoice.Id);
     }

@@ -72,9 +72,9 @@ Services/<Name>.Api/{Endpoints,Contracts,Consumers,Program.cs,appsettings.json,A
 - 跨服务只能通过 `Contracts` 集成事件协作，禁止进程内直接调用或跨库查询。
 - `IntegrationEvent` 基类含 `MessageId`、`OccurredAt`、`[JsonIgnore] EventType`；事件是纯 record，序列化只用 `System.Text.Json`。
 - 发布必须走 Outbox：`IIntegrationEventOutbox.Enqueue(...)` 与业务变更在**同一 DbContext/事务**内提交。
-- `OutboxDispatcher` 轮询本库 `outbox_messages`，经 `IEventBus.PublishAsync(message.Type, payload)` 发到 topic exchange；**publisher confirm 成功后才** `MarkProcessed()`，失败累加 `retry_count`（上限 5）。
+- `OutboxDispatcher` 在**显式事务**内用 `FOR UPDATE SKIP LOCKED` 抢占本库 `outbox_messages` 批次（多副本各自领取不同批次），经 `IEventBus.PublishAsync(message.Type, payload)` 发到 topic exchange；**publisher confirm 成功后才** `MarkProcessed()`，失败累加 `retry_count`（上限 5），同一事务内提交。
 - 消费在独立 Worker（`Billing.Worker`）中继承 `RabbitMqEventConsumerBase`，声明队列与 `<queue>.dlq`，`prefetch=10`，成功 ack / 失败 nack(requeue:false) 进死信，断线 5s 重连；队列名形如 `billing.order-submitted`，按 routing key（= `EventType`）绑定；`Billing.Api` **不得**再注册消费者。
-- 消费分派给 `IIntegrationEventHandler<TEvent>`（在模块 Application 的 DI 注册），**必须**按业务唯一键幂等，并由数据库唯一索引兜底（`ux_invoices_order_id`）。
+- 消费分派给 `IIntegrationEventHandler<TEvent>`（在模块 Application 的 DI 注册），**必须**按业务唯一键幂等，并由数据库唯一索引兜底（`ux_invoices_order_id`）；唯一键冲突翻译为幂等成功（消息 ack，不进死信）。
 - 新增事件的同步点：
   1) `Contracts` 定义事件（继承 `IntegrationEvent`，含 `TypeName` 常量与 `EventType`）；
   2) 消费 Worker 的 `RabbitMqEventConsumerBase` 子类在 `DispatchAsync` 增加反序列化与分派；
