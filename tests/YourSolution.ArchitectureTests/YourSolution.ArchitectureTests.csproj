@@ -27,12 +27,16 @@
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Contracts\YourSolution.Billing.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Domain\YourSolution.Billing.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\YourSolution.Billing.Infrastructure\YourSolution.Billing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\FoodOrdering\YourSolution.FoodOrdering.Application\YourSolution.FoodOrdering.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\FoodOrdering\YourSolution.FoodOrdering.Domain\YourSolution.FoodOrdering.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\FoodOrdering\YourSolution.FoodOrdering.Infrastructure\YourSolution.FoodOrdering.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Orders\YourSolution.Orders.Application\YourSolution.Orders.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Orders\YourSolution.Orders.Contracts\YourSolution.Orders.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Orders\YourSolution.Orders.Domain\YourSolution.Orders.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Orders\YourSolution.Orders.Infrastructure\YourSolution.Orders.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Billing.Api\YourSolution.Billing.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Billing.Worker\YourSolution.Billing.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Services\FoodOrdering.Api\YourSolution.FoodOrdering.Api.csproj" />
     <ProjectReference Include="..\..\src\Services\Orders.Api\YourSolution.Orders.Api.csproj" />
   </ItemGroup>
 

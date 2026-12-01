@@ -23,15 +23,18 @@ src/BuildingBlocks/YourSolution.BuildingBlocks.Messaging      # RabbitMQ 发布/
 
 src/Modules/Orders/{Domain,Application,Infrastructure,Contracts}
 src/Modules/Billing/{Domain,Application,Infrastructure,Contracts}
+src/Modules/FoodOrdering/{Domain,Application,Infrastructure}   # 订餐上下文；本期无跨服务事件，故无 Contracts
 
 src/Services/Orders.Api        # 宿主 A：只组合 Orders
 src/Services/Billing.Api       # 宿主 B：只组合 Billing（HTTP）
 src/Services/Billing.Worker    # 宿主 C：只消费 Billing 事件（无 HTTP）
+src/Services/FoodOrdering.Api  # 宿主 D：只组合 FoodOrdering（下单/本人查询）
 ```
 
 - 模块内：`Domain ← Application ← Infrastructure`；宿主引用本模块 Application/Infrastructure。
 - 模块间/服务间：**只允许引用对方的 `Contracts`**；禁止引用对方的 Domain/Application/Infrastructure。
 - `Orders.Api` **不得**引用 `Billing` 任一层；`Billing.Api` / `Billing.Worker` 只可引用 `Orders.Contracts`（消费事件）。
+- `FoodOrdering` 为独立上下文：`FoodOrdering.Api` 只组合本模块；`FoodOrdering` 与 `Orders`/`Billing` 互不引用（本期无 Contracts）。
 - `BuildingBlocks` 不得依赖任何模块；模块 Domain 不得依赖 EF/Mediator/FluentValidation/RabbitMQ。
 - 任何违反都会导致 `tests/YourSolution.ArchitectureTests` 失败；不得通过修改测试来绕过。
 
@@ -83,9 +86,9 @@ Services/<Name>.Api/{Endpoints,Contracts,Consumers,Program.cs,appsettings.json,A
 
 ## 7. 持久化规则
 
-- 每个服务独立 database：`yoursolution_orders`、`yoursolution_billing`；连接串名分别为 `OrdersDb`、`BillingDb`。
-- 每模块一个 DbContext 与一个 schema：`orders`（Order/OrderLine/Outbox）、`billing`（Invoice）。
-- 迁移历史表：`orders.__ef_migrations_history`、`billing.__ef_migrations_history`。
+- 每个服务独立 database：`yoursolution_orders`、`yoursolution_billing`、`yoursolution_foodordering`；连接串名分别为 `OrdersDb`、`BillingDb`、`FoodOrderingDb`。
+- 每模块一个 DbContext 与一个 schema：`orders`（Order/OrderLine/Outbox）、`billing`（Invoice）、`foodordering`（Order/OrderItem）。
+- 迁移历史表：`orders.__ef_migrations_history`、`billing.__ef_migrations_history`、`foodordering.__ef_migrations_history`。
 - `AddDbContext` 必须在 options 委托内用 `serviceProvider.GetRequiredService<IConfiguration>()` **延迟**读取连接串，保证测试/环境覆盖生效。
 - 映射在独立 `IEntityTypeConfiguration<T>`；表列名 `snake_case`；金额 `numeric(18,2)`；枚举存字符串。
 - 计算属性必须 `Ignore`；读查询 `AsNoTracking()`；写操作禁止。
@@ -93,7 +96,7 @@ Services/<Name>.Api/{Endpoints,Contracts,Consumers,Program.cs,appsettings.json,A
 
 ## 8. API 约定
 
-- 端点按资源分组：Orders `/api/orders`、Billing `/api/invoices`，各由所属服务映射，`WithTags` 区分。
+- 端点按资源分组：Orders `/api/orders`、Billing `/api/invoices`、FoodOrdering `/api/food-orders`，各由所属服务映射，`WithTags` 区分。
 - 端点只做：绑定 → `mediator.Send` → 映射结果；不得内联业务逻辑。
 - 错误统一 ProblemDetails：400 校验、404 不存在、409 领域冲突、500 未知。
 - 每个服务暴露 `/health`（含本服务 DbContext 检查）。
@@ -104,11 +107,11 @@ Services/<Name>.Api/{Endpoints,Contracts,Consumers,Program.cs,appsettings.json,A
 
 | 层级 | 项目 | 要求 |
 |---|---|---|
-| 领域 | `Orders.Domain.UnitTests`、`Billing.Domain.UnitTests` | 每条不变式至少一个反例 |
-| 应用 | `Orders.Application.UnitTests`、`Billing.Application.UnitTests` | Handler 成功/失败路径；消费者覆盖幂等 |
+| 领域 | `Orders.Domain.UnitTests`、`Billing.Domain.UnitTests`、`FoodOrdering.Domain.UnitTests` | 每条不变式至少一个反例 |
+| 应用 | `Orders.Application.UnitTests`、`Billing.Application.UnitTests`、`FoodOrdering.Application.UnitTests` | Handler 成功/失败路径；消费者覆盖幂等；查询覆盖归属 |
 | 架构 | `ArchitectureTests` | 层方向 + 模块边界 + 服务宿主互不引用对方内部 + BuildingBlocks 隔离 |
 | 接缝/契约 | `ArchitectureTests.PlatformSeamTests`、`Orders.Application.UnitTests/Contracts` | 外部 SDK 仅限接缝、禁止 `DateTime.Now`/硬编码地址、集成事件契约快照 |
-| 服务接口 | `Orders.Api.FunctionalTests`、`Billing.Api.FunctionalTests` | 各自主链路 + 错误码（InMemory + 录制式 IEventBus） |
+| 服务接口 | `Orders.Api.FunctionalTests`、`Billing.Api.FunctionalTests`、`FoodOrdering.Api.FunctionalTests` | 各自主链路 + 错误码（InMemory + 录制式 IEventBus） |
 | 跨服务 | `EndToEndTests` | Testcontainers 起 2×PostgreSQL + RabbitMQ，验证「下单 → Outbox → RabbitMQ → 开票」 |
 
 - 命名：`Method_Condition_ExpectedBehavior`；断言用 Shouldly。
@@ -124,6 +127,7 @@ dotnet test YourSolution.slnx
 dotnet run --project src/Services/Orders.Api  --urls http://localhost:5101
 dotnet run --project src/Services/Billing.Api --urls http://localhost:5102
 dotnet run --project src/Services/Billing.Worker
+dotnet run --project src/Services/FoodOrdering.Api --urls http://localhost:5111
 docker compose up -d
 
 # Orders 迁移（独立库 yoursolution_orders）
@@ -133,6 +137,10 @@ dotnet ef database update --project src/Modules/Orders/YourSolution.Orders.Infra
 # Billing 迁移（独立库 yoursolution_billing）
 dotnet ef migrations add <Name> --project src/Modules/Billing/YourSolution.Billing.Infrastructure --startup-project src/Services/Billing.Api --context BillingDbContext --output-dir Persistence/Migrations
 dotnet ef database update --project src/Modules/Billing/YourSolution.Billing.Infrastructure --startup-project src/Services/Billing.Api --context BillingDbContext
+
+# FoodOrdering 迁移（独立库 yoursolution_foodordering）
+dotnet ef migrations add <Name> --project src/Modules/FoodOrdering/YourSolution.FoodOrdering.Infrastructure --startup-project src/Services/FoodOrdering.Api --context FoodOrderingDbContext --output-dir Persistence/Migrations
+dotnet ef database update --project src/Modules/FoodOrdering/YourSolution.FoodOrdering.Infrastructure --startup-project src/Services/FoodOrdering.Api --context FoodOrderingDbContext
 ```
 
 ## 11. 多角色协作与命令路由
