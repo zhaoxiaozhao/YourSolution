@@ -38,9 +38,17 @@ internal sealed class FakeInvoiceUnitOfWork : IInvoiceUnitOfWork
 {
     public int SaveCount { get; private set; }
 
+    public Exception? SaveException { get; set; }
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         SaveCount++;
+
+        if (SaveException is not null)
+        {
+            return Task.FromException<int>(SaveException);
+        }
+
         return Task.FromResult(1);
     }
 }

@@ -18,6 +18,7 @@ internal sealed class OutboxDispatcher(
     ILogger<OutboxDispatcher> logger) : BackgroundService
 {
     private const int MaxRetryCount = 5;
+    private const int BatchSize = 50;
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
     private static readonly ActivitySource ActivitySource = new(TelemetryNames.MessagingActivitySource);
 
@@ -56,10 +57,14 @@ internal sealed class OutboxDispatcher(
         using var scope = scopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
 
-        var messages = await dbContext.OutboxMessages
-            .Where(message => message.ProcessedAt == null && message.RetryCount < MaxRetryCount)
-            .OrderBy(message => message.OccurredAt)
-            .Take(50)
+        // 抢占批次：PostgreSQL 下 FOR UPDATE SKIP LOCKED 的行锁必须由显式事务持有到提交，
+        // 发布成功标记 processed 与抢占在同一事务内完成，多副本各自领取不同批次。
+        await using var transaction = dbContext.Database.IsRelational()
+            ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+
+        var messages = await OutboxClaimQuery
+            .Claimable(dbContext, MaxRetryCount, BatchSize)
             .ToListAsync(cancellationToken);
 
         if (messages.Count == 0)
@@ -99,5 +104,10 @@ internal sealed class OutboxDispatcher(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
     }
 }

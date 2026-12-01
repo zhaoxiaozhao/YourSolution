@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
 using YourSolution.Billing.Application.EventHandlers;
+using YourSolution.Billing.Application.Exceptions;
 using YourSolution.Billing.Application.UnitTests.Fakes;
 using YourSolution.Orders.Contracts;
 
@@ -38,6 +39,19 @@ public sealed class OrderSubmittedIntegrationEventHandlerTests
         await handler.HandleAsync(integrationEvent, CancellationToken.None);
 
         _repository.Invoices.Count.ShouldBe(1);
+        _unitOfWork.SaveCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Handle_WhenUniqueKeyViolation_AcksAsIdempotent()
+    {
+        var orderId = Guid.NewGuid();
+        _unitOfWork.SaveException = new DuplicateInvoiceException(orderId);
+
+        await Should.NotThrowAsync(() => CreateHandler().HandleAsync(
+            new OrderSubmittedIntegrationEvent(orderId, "张三", 100m, "CNY", DateTimeOffset.UtcNow),
+            CancellationToken.None));
+
         _unitOfWork.SaveCount.ShouldBe(1);
     }
 }
