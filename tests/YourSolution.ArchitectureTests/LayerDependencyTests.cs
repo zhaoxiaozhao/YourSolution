@@ -57,6 +57,18 @@ public sealed class LayerDependencyTests
     private static readonly Assembly BillingWorker =
         typeof(YourSolution.Billing.Worker.BillingWorkerHost).Assembly;
 
+    private static readonly Assembly FoodOrderingDomain =
+        typeof(YourSolution.FoodOrdering.Domain.Orders.Order).Assembly;
+
+    private static readonly Assembly FoodOrderingApplication =
+        typeof(YourSolution.FoodOrdering.Application.DependencyInjection).Assembly;
+
+    private static readonly Assembly FoodOrderingInfrastructure =
+        typeof(YourSolution.FoodOrdering.Infrastructure.DependencyInjection).Assembly;
+
+    private static readonly Assembly FoodOrderingService =
+        typeof(YourSolution.FoodOrdering.Api.ApiMarker).Assembly;
+
     [Fact]
     public void Domain_ShouldNotDependOn_FrameworksOrOuterLayers()
     {
@@ -82,6 +94,18 @@ public sealed class LayerDependencyTests
             "Mediator",
             "FluentValidation",
             "RabbitMQ");
+
+        AssertNoDependency(
+            FoodOrderingDomain,
+            "YourSolution.FoodOrdering.Application",
+            "YourSolution.FoodOrdering.Infrastructure",
+            "YourSolution.Orders",
+            "YourSolution.Billing",
+            "YourSolution.FoodOrdering.Api",
+            "Microsoft.EntityFrameworkCore",
+            "Mediator",
+            "FluentValidation",
+            "RabbitMQ");
     }
 
     [Fact]
@@ -102,6 +126,19 @@ public sealed class LayerDependencyTests
             "YourSolution.Orders.Application",
             "YourSolution.Orders.Infrastructure",
             "YourSolution.Billing.Api",
+            "Microsoft.EntityFrameworkCore",
+            "RabbitMQ");
+
+        AssertNoDependency(
+            FoodOrderingApplication,
+            "YourSolution.FoodOrdering.Infrastructure",
+            "YourSolution.Orders.Domain",
+            "YourSolution.Orders.Application",
+            "YourSolution.Orders.Infrastructure",
+            "YourSolution.Billing.Domain",
+            "YourSolution.Billing.Application",
+            "YourSolution.Billing.Infrastructure",
+            "YourSolution.FoodOrdering.Api",
             "Microsoft.EntityFrameworkCore",
             "RabbitMQ");
     }
@@ -130,19 +167,37 @@ public sealed class LayerDependencyTests
             OrdersService,
             "YourSolution.Billing.Domain",
             "YourSolution.Billing.Application",
-            "YourSolution.Billing.Infrastructure");
+            "YourSolution.Billing.Infrastructure",
+            "YourSolution.FoodOrdering.Domain",
+            "YourSolution.FoodOrdering.Application",
+            "YourSolution.FoodOrdering.Infrastructure");
 
         AssertNoDependency(
             BillingService,
             "YourSolution.Orders.Domain",
             "YourSolution.Orders.Application",
-            "YourSolution.Orders.Infrastructure");
+            "YourSolution.Orders.Infrastructure",
+            "YourSolution.FoodOrdering.Domain",
+            "YourSolution.FoodOrdering.Application",
+            "YourSolution.FoodOrdering.Infrastructure");
 
         AssertNoDependency(
             BillingWorker,
             "YourSolution.Orders.Domain",
             "YourSolution.Orders.Application",
-            "YourSolution.Orders.Infrastructure");
+            "YourSolution.Orders.Infrastructure",
+            "YourSolution.FoodOrdering.Domain",
+            "YourSolution.FoodOrdering.Application",
+            "YourSolution.FoodOrdering.Infrastructure");
+
+        AssertNoDependency(
+            FoodOrderingService,
+            "YourSolution.Orders.Domain",
+            "YourSolution.Orders.Application",
+            "YourSolution.Orders.Infrastructure",
+            "YourSolution.Billing.Domain",
+            "YourSolution.Billing.Application",
+            "YourSolution.Billing.Infrastructure");
     }
 
     [Fact]
@@ -163,15 +218,25 @@ public sealed class LayerDependencyTests
     {
         foreach (var assembly in new[] { OrdersDomain, OrdersApplication, OrdersInfrastructure, OrdersContracts, OrdersService })
         {
-            AssertNoDependency(assembly, "YourSolution.Billing");
+            AssertNoDependency(assembly, "YourSolution.Billing", "YourSolution.FoodOrdering");
+        }
+    }
+
+    [Fact]
+    public void FoodOrdering_ShouldNotReference_OtherModules()
+    {
+        foreach (var assembly in new[] { FoodOrderingDomain, FoodOrderingApplication, FoodOrderingInfrastructure, FoodOrderingService })
+        {
+            AssertNoDependency(assembly, "YourSolution.Orders", "YourSolution.Billing");
         }
     }
 
     [Fact]
     public void Infrastructure_ShouldNotDependOn_ServiceHosts()
     {
-        AssertNoDependency(OrdersInfrastructure, "YourSolution.Orders.Api", "YourSolution.Billing.Api", "YourSolution.Billing.Worker");
-        AssertNoDependency(BillingInfrastructure, "YourSolution.Orders.Api", "YourSolution.Billing.Api", "YourSolution.Billing.Worker");
+        AssertNoDependency(OrdersInfrastructure, "YourSolution.Orders.Api", "YourSolution.Billing.Api", "YourSolution.Billing.Worker", "YourSolution.FoodOrdering.Api");
+        AssertNoDependency(BillingInfrastructure, "YourSolution.Orders.Api", "YourSolution.Billing.Api", "YourSolution.Billing.Worker", "YourSolution.FoodOrdering.Api");
+        AssertNoDependency(FoodOrderingInfrastructure, "YourSolution.Orders.Api", "YourSolution.Billing.Api", "YourSolution.Billing.Worker", "YourSolution.FoodOrdering.Api");
     }
 
     [Fact]
@@ -187,9 +252,13 @@ public sealed class LayerDependencyTests
                 "YourSolution.Billing.Domain",
                 "YourSolution.Billing.Application",
                 "YourSolution.Billing.Infrastructure",
+                "YourSolution.FoodOrdering.Domain",
+                "YourSolution.FoodOrdering.Application",
+                "YourSolution.FoodOrdering.Infrastructure",
                 "YourSolution.Orders.Api",
                 "YourSolution.Billing.Api",
-                "YourSolution.Billing.Worker");
+                "YourSolution.Billing.Worker",
+                "YourSolution.FoodOrdering.Api");
         }
     }
 
@@ -198,6 +267,7 @@ public sealed class LayerDependencyTests
     {
         OrdersService.GetTypes().ShouldContain(type => type.Name == "ApiMarker");
         BillingService.GetTypes().ShouldContain(type => type.Name == "ApiMarker");
+        FoodOrderingService.GetTypes().ShouldContain(type => type.Name == "ApiMarker");
     }
 
     private static void AssertNoDependency(Assembly assembly, params string[] forbiddenNamespaces)

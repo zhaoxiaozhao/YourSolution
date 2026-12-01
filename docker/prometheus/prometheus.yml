@@ -11,3 +11,8 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["billing-api:8080"]
+
+  - job_name: foodordering-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["foodordering-api:8080"]

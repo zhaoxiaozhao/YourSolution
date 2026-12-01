@@ -95,6 +95,22 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  foodordering-api:
+    build:
+      context: .
+      dockerfile: docker/foodordering-api.Dockerfile
+    container_name: yoursolution-foodordering-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__FoodOrderingDb: Host=postgres;Port=5432;Database=yoursolution_foodordering;Username=postgres;Password=postgres
+      Observability__OtlpEndpoint: http://jaeger:4317
+    ports:
+      - "5111:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   jaeger:
     image: jaegertracing/all-in-one:1.62.0
     container_name: yoursolution-jaeger

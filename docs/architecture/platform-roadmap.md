@@ -8,7 +8,15 @@
 
 > 本文件是平台选型的唯一裁决依据。新增平台能力时，先更新本表，再写 ADR，最后接入实现。
 
-## 2. 能力清单
+## 2. 业务上下文
+
+| 上下文 | 宿主 | 数据库 / schema | 状态 |
+|---|---|---|---|
+| Orders（模板示例） | `Orders.Api` | `yoursolution_orders` / `orders` | 已实现 |
+| Billing（模板示例） | `Billing.Api`、`Billing.Worker` | `yoursolution_billing` / `billing` | 已实现 |
+| FoodOrdering（要吃饱订餐） | `FoodOrdering.Api` | `yoursolution_foodordering` / `foodordering` | 下单 + 本人查询已实现；无跨服务事件 |
+
+## 3. 能力清单
 
 | # | 能力 | 当前状态 | 接缝 / 已固化约束 | 引入触发条件 | 候选与许可注意 |
 |---|---|---|---|---|---|
@@ -25,7 +33,7 @@
 
 > 许可信息为撰写时常见状态，引入前必须复核；本项目禁止商业许可依赖。
 
-## 3. 新增平台能力流程
+## 4. 新增平台能力流程
 
 1. 在本表登记：能力、接缝、触发条件、候选与许可。
 2. 写 ADR（背景、决策、备选、影响），涉及外部依赖时附许可证结论。
@@ -34,7 +42,7 @@
 5. 补测试：接缝的契约测试 / `PlatformSeamTests` 断言（如禁止业务层直连 SDK）。
 6. 更新 `.trae/rules/project_rules.md` 与本表状态。
 
-## 4. 已固化的门禁
+## 5. 已固化的门禁
 
 - `ArchitectureTests/LayerDependencyTests`：分层、模块、服务宿主、BuildingBlocks 边界。
 - `ArchitectureTests/PlatformSeamTests`：`RabbitMQ.Client` 仅限 Messaging；禁止 `DateTime.Now/UtcNow`；禁止硬编码 `http://localhost:<port>`。
@@ -42,4 +50,6 @@
 - `Orders.Api.FunctionalTests/OutboxTraceContextTests`：Outbox 持久化 W3C trace 上下文。
 - `Orders.Api.FunctionalTests/OutboxClaimQueryTests`：Outbox 抢占 SQL 含 `FOR UPDATE SKIP LOCKED`；InMemory 退化为普通查询。
 - `Billing.Api.FunctionalTests/InvoiceUniqueConstraintTests`：仅 `ux_invoices_order_id` 冲突被识别为幂等；`Billing.Application.UnitTests` 覆盖唯一键冲突时 ack。
+- `FoodOrdering.Domain.UnitTests`：下单不变式（单商家、单价 > 0、备注、币种 CNY、折扣不超过应付）。
+- `FoodOrdering.Application.UnitTests` / `FoodOrdering.Api.FunctionalTests`：订单号 UTC 生成、查询归属（他人/不存在 404）、201/400/409 错误码。
 - 构建：`TreatWarningsAsErrors` + 中央包管理。

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\YourSolution.BuildingBlocks.Application\YourSolution.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\YourSolution.FoodOrdering.Domain\YourSolution.FoodOrdering.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
