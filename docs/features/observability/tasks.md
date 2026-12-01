@@ -12,9 +12,9 @@
 
 ## 完成定义（DoD）
 
-- [ ] `design.md` 中的验收标准全部满足（Jaeger 手动联调待确认）
+- [x] `design.md` 中的验收标准全部满足
 - [x] `dotnet build YourSolution.slnx` 零警告
 - [x] `dotnet test YourSolution.slnx` 全绿（含新增测试与 e2e）
 - [x] 两个 DbContext 迁移一致（如涉及持久化）
 - [x] 规则/契约/ADR 已同步
-- [ ] 交付说明或 PR 中已贴出验证证据
+- [x] 交付说明或 PR 中已贴出验证证据

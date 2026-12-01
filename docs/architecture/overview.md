@@ -100,13 +100,15 @@ RabbitMQ（exchange=yoursolution.events, routing=orders.order-submitted）
 | FluentValidation | 12.2.0 | Apache-2.0 |
 | EF Core + Npgsql | 10.0.15 / 10.0.4 | MIT / PostgreSQL |
 | RabbitMQ.Client | 7.3.0 | Apache-2.0 |
-| OpenTelemetry / Jaeger / Prometheus | 1.21.0 / 1.62 / 2.55.1 | Apache-2.0 |
+| OpenTelemetry / Jaeger / Prometheus | 1.21.0 / 1.62.0 / 2.55.1 | Apache-2.0 |
 | xUnit + Shouldly + NetArchTest | 2.9.3 / 4.3.0 / 1.3.2 | Apache-2.0 / BSD / MIT |
 | Testcontainers (PostgreSql/RabbitMq) | 4.17.0 | MIT |
 
 ## 8. 部署与本地联调
 
 - `docker compose up -d` 启动：postgres（5433，初始化两个库）、rabbitmq（5672 / 15672）、orders-api（5101）、billing-api（5102）、billing-worker（无端口）。
+- 容器内服务**不自动迁移**：首次启动后需对两个上下文执行 `dotnet ef database update`（appsettings 连接串默认指向 `localhost:5433`）；`docker/postgres/init` 只在空数据卷首次初始化时执行，旧卷（早期单库 `yoursolution`）需手动 `CREATE DATABASE` 或 `docker compose down -v` 重建。
+- `billing-worker` 使用 `aspnet:10.0` 运行时镜像：`BuildingBlocks.Observability` 的 ASP.NET Core 仪表化需要 ASP.NET Core 共享框架。
 - 本地直跑：先起 postgres/rabbitmq，再分别 `dotnet run --project src/Services/Orders.Api --urls http://localhost:5101`、`src/Services/Billing.Api --urls http://localhost:5102` 与 `src/Services/Billing.Worker`。
 - 消费在 `Billing.Worker` 独立进程中运行，`Billing.Api` 已不再注册消费者；二者共享 `yoursolution_billing` 库与队列 `billing.order-submitted`。
 - 两个 API 暴露 Swagger UI（Swashbuckle）：`http://localhost:5101/swagger`、`http://localhost:5102/swagger`。

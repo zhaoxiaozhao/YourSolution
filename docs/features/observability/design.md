@@ -19,7 +19,7 @@
 - [x] `dotnet build YourSolution.slnx` 0 警告 0 错误。
 - [x] `dotnet test YourSolution.slnx` 全绿（含 Testcontainers e2e）。
 - [x] Orders 库迁移新增 `trace_parent` / `trace_state` 可空列，两个 DbContext `has-pending-model-changes` 均为空。
-- [ ] `docker compose up -d` 后，Jaeger `http://localhost:16686` 能看到一条 trace：`orders-api` 请求 → Outbox 投递 → `billing-worker` 消费（需本地 compose 联调确认）。
+- [x] `docker compose up -d` 后，Jaeger `http://localhost:16686` 能看到一条 trace：`orders-api` 请求 → Outbox 投递 → `billing-worker` 消费（已验证：单条 trace 8 个 span，覆盖 `POST /api/orders/{orderId}/submit` → `dispatch` → `publish` → `process`）。
 - [x] `GET http://localhost:5101/metrics`、`GET http://localhost:5102/metrics` 返回 200 且包含 HTTP 请求指标。
 - [x] 服务控制台日志为 JSON，包含 `TraceId`、`SpanId` 字段。
 
