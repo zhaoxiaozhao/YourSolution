@@ -33,7 +33,7 @@
 
 ## 影响
 
-- 新增依赖：OpenTelemetry 1.21.0（Apache-2.0）、Jaeger 1.62（Apache-2.0）、Prometheus 2.55（Apache-2.0）。
+- 新增依赖：OpenTelemetry 1.21.0（Apache-2.0）、Jaeger 1.62.0（Apache-2.0）、Prometheus 2.55.1（Apache-2.0）。
 - `orders.outbox_messages` 增加两个可空列（向后兼容）。
 - 日志格式从文本变为 JSON；本地排障需按字段检索。
 - 测试中关闭 OTel，生产/联调默认开启。
